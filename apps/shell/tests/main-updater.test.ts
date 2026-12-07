@@ -383,6 +383,21 @@ describe('nightly main builds (ho-nightly)', () => {
     expect(showUpdateWindow).not.toHaveBeenCalled()
   })
 
+  it.each([NIGHTLY_SHA, MAIN_SHA, 'invalid'])(
+    'compares a patched build with its update baseline %s',
+    async (baseline) => {
+      bootInstalled()
+      readFileSync.mockReturnValue(
+        JSON.stringify({ commit: BUILT_SHA, version: '0.4.0', updateBaseCommit: baseline }),
+      )
+      mockAllRoutes({ tags: `${TAG_SHA}\trefs/tags/ho-v0.4.0\n`, nightly: '1' })
+      const { initMainUpdater } = await loadMainUpdater()
+      initMainUpdater(() => null)
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(showUpdateWindow).toHaveBeenCalledTimes(baseline === NIGHTLY_SHA ? 0 : 1)
+    },
+  )
+
   it('downloads the nightly via stage-binary ho-nightly nightly', async () => {
     bootInstalled()
     const spawnArgs = mockAllRoutes({

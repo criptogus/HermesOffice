@@ -94,6 +94,18 @@ function builtCommit(): string | null {
   }
 }
 
+/** A locally patched build may already include the currently published nightly. */
+function updateBaseCommit(): string | null {
+  try {
+    const info = JSON.parse(readFileSync(join(process.resourcesPath, 'build-info.json'), 'utf8'))
+    return typeof info.updateBaseCommit === 'string' && /^[a-f0-9]{40}$/.test(info.updateBaseCommit)
+      ? info.updateBaseCommit
+      : null
+  } catch {
+    return null
+  }
+}
+
 /** SemVer the installed app was built from (build-info.json version field) */
 function builtVersion(): string | null {
   try {
@@ -313,7 +325,7 @@ async function checkForUpdate(
   }
   if (!offer) {
     const nightly = await fetchNightlyCommit()
-    if (nightly && nightly !== built) {
+    if (nightly && nightly !== built && nightly !== updateBaseCommit()) {
       offer = {
         newVersion: `main ${nightly.slice(0, 7)}`,
         targetRef: 'ho-nightly',
