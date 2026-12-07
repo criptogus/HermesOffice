@@ -318,6 +318,7 @@ function verifyBundle(appPath) {
     join(appPath, 'Contents', 'MacOS', 'HermesOffice'),
     join(appPath, 'Contents', 'Resources', 'app.asar'),
     join(appPath, 'Contents', 'Resources', 'build-info.json'),
+    join(appPath, 'Contents', 'Resources', 'tools', 'hermesoffice-update.mjs'),
   ]
   for (const p of required) {
     if (!existsSync(p)) throw new Error(`bundle verification failed: missing ${p}`)
@@ -354,29 +355,16 @@ function waitAppGone(ms) {
   return !appRunning()
 }
 
-function killApp(force) {
-  const pids = appPids()
-  if (pids.length > 0) spawnSync('kill', [force ? '-9' : '-TERM', ...pids.map(String)])
-}
-
 function cmdInstall() {
   // The swap must NEVER happen with the app alive: a surviving process holds
   // the Electron single-instance lock, the relaunch `open -n` then no-ops
   // silently, and the old main process keeps running against the new asar —
   // a mixed-version state that renders the UI broken (raw CSS as text).
-  // Grace period first (the shell quits itself), then TERM, then KILL, and
-  // hard-abort if something still survives.
+  // The shell owns document saving and quitting. A cancelled save/quit must
+  // abort the update, never escalate to a signal that could lose user edits.
   progress(97, 'waiting for app to quit')
   if (!waitAppGone(30_000)) {
-    console.error('app still running after 30s — sending SIGTERM')
-    killApp(false)
-    if (!waitAppGone(10_000)) {
-      console.error('app ignored SIGTERM — sending SIGKILL')
-      killApp(true)
-      if (!waitAppGone(5_000)) {
-        throw new Error('HermesOffice is still running; refusing to swap a live bundle')
-      }
-    }
+    throw new Error('HermesOffice is still running; save your documents and quit before retrying')
   }
   const staged = join(STAGE_DIR, 'HermesOffice.app')
   if (!existsSync(staged)) throw new Error(`no staged app at ${staged} — run build first`)
@@ -537,14 +525,21 @@ async function cmdStageBinary(tagName, label) {
 
 const [cmd] = process.argv.slice(2)
 try {
-  if (cmd === 'check') cmdCheck()
+  if (cmd === 'capabilities') {
+    console.log(
+      JSON.stringify({
+        protocol: 1,
+        commands: ['check', 'prepare', 'build', 'stage-binary', 'install'],
+      }),
+    )
+  } else if (cmd === 'check') cmdCheck()
   else if (cmd === 'prepare') cmdPrepare()
   else if (cmd === 'build') cmdBuild()
   else if (cmd === 'stage-binary') await cmdStageBinary(process.argv[3], process.argv[4])
   else if (cmd === 'install') cmdInstall()
   else
     throw new Error(
-      `usage: hermesoffice-update.mjs check|prepare|build|stage-binary <tag> <label>|install`,
+      `usage: hermesoffice-update.mjs capabilities|check|prepare|build|stage-binary <tag> <label>|install`,
     )
 } catch (err) {
   console.error(`ERROR ${err.message}`)

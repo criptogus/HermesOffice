@@ -48,6 +48,17 @@ const info = {
   version,
 }
 
+// Local repair builds retain their real source commit while remembering which
+// published nightly they contain. Never accept an unrelated update baseline.
+const updateBaseCommit = process.env.HERMESOFFICE_UPDATE_BASE_COMMIT
+if (updateBaseCommit) {
+  if (!/^[a-f0-9]{40}$/.test(updateBaseCommit)) {
+    throw new Error('HERMESOFFICE_UPDATE_BASE_COMMIT must be a full commit SHA')
+  }
+  execFileSync('git', ['merge-base', '--is-ancestor', updateBaseCommit, commit], { cwd: root })
+  info.updateBaseCommit = updateBaseCommit
+}
+
 mkdirSync(dirname(outPath), { recursive: true })
 writeFileSync(outPath, JSON.stringify(info, null, 2) + '\n')
 console.log(`[build-info] ${info.shortCommit} (${info.date}) v${info.version} → ${outPath}`)

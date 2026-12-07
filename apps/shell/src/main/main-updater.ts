@@ -60,6 +60,7 @@ let lastNotifiedCommit: string | null = null
 let pendingRelease: { name: string; label: string; commit: string } | null = null
 /** git ref the pending update builds from ('main' or the ho-v tag name) */
 let pendingTargetRef = 'main'
+let installQueued = false
 
 /** outcome of a check, for manual-check user feedback */
 export type MainUpdateCheckOutcome = 'shown' | 'latest' | 'offline'
@@ -68,13 +69,16 @@ function log(...args: unknown[]): void {
   console.log('[main-updater]', ...args)
 }
 
-/** source checkout the helper script lives in (override for dev builds) */
+/** Source checkout used only by the explicitly enabled source build path. */
 function sourceDir(): string {
   if (process.env.HERMESOFFICE_SOURCE_DIR) return process.env.HERMESOFFICE_SOURCE_DIR
   return join(homedir(), 'Library/Application Support/HermesOffice/update-src')
 }
 
 function helperScript(): string {
+  // Packaged apps must use their matching helper, never a stale user checkout.
+  // Keep it outside asar so ELECTRON_RUN_AS_NODE can execute it directly.
+  if (app.isPackaged) return join(process.resourcesPath, 'tools', 'hermesoffice-update.mjs')
   return join(sourceDir(), 'tools', 'hermesoffice-update.mjs')
 }
 
@@ -85,6 +89,18 @@ function builtCommit(): string | null {
     if (!existsSync(p)) return null
     const info = JSON.parse(readFileSync(p, 'utf8'))
     return typeof info.commit === 'string' && info.commit ? info.commit : null
+  } catch {
+    return null
+  }
+}
+
+/** A locally patched build may already include the currently published nightly. */
+function updateBaseCommit(): string | null {
+  try {
+    const info = JSON.parse(readFileSync(join(process.resourcesPath, 'build-info.json'), 'utf8'))
+    return typeof info.updateBaseCommit === 'string' && /^[a-f0-9]{40}$/.test(info.updateBaseCommit)
+      ? info.updateBaseCommit
+      : null
   } catch {
     return null
   }
@@ -309,7 +325,7 @@ async function checkForUpdate(
   }
   if (!offer) {
     const nightly = await fetchNightlyCommit()
-    if (nightly && nightly !== built) {
+    if (nightly && nightly !== built && nightly !== updateBaseCommit()) {
       offer = {
         newVersion: `main ${nightly.slice(0, 7)}`,
         targetRef: 'ho-nightly',
@@ -391,20 +407,26 @@ async function checkForUpdate(
     onInstall: () => {
       app.dock?.setBadge('')
       closeUpdateWindow()
-      // detach: the helper waits for this process to exit, swaps the bundle
-      // and relaunches via `open -n`
-      const child = spawn(process.execPath, [helperScript(), 'install'], {
-        env: {
-          ...process.env,
-          ELECTRON_RUN_AS_NODE: '1',
-          HERMESOFFICE_SOURCE_DIR: sourceDir(),
-          HERMESOFFICE_REPO: REPO_URL,
-          PATH: [process.env.PATH, ...EXTRA_PATH_DIRS].filter(Boolean).join(':'),
-        },
-        detached: true,
-        stdio: 'ignore',
-      })
-      child.unref()
+      // Save confirmations may take arbitrarily long. Start the helper only
+      // after they succeed, otherwise its quit deadline could expire first.
+      // Cancelling Quit keeps the staged update pending for the next safe quit.
+      if (!installQueued) {
+        installQueued = true
+        app.once('will-quit', () => {
+          const child = spawn(process.execPath, [helperScript(), 'install'], {
+            env: {
+              ...process.env,
+              ELECTRON_RUN_AS_NODE: '1',
+              HERMESOFFICE_SOURCE_DIR: sourceDir(),
+              HERMESOFFICE_REPO: REPO_URL,
+              PATH: [process.env.PATH, ...EXTRA_PATH_DIRS].filter(Boolean).join(':'),
+            },
+            detached: true,
+            stdio: 'ignore',
+          })
+          child.unref()
+        })
+      }
       setImmediate(() => app.quit())
     },
     onLater: () => {

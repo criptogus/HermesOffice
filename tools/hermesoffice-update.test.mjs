@@ -29,6 +29,11 @@ function makeMinimalBundle(appDir) {
   writeFileSync(join(appDir, 'Contents', 'Info.plist'), '<?xml version="1.0"?>')
   writeFileSync(join(appDir, 'Contents', 'MacOS', 'HermesOffice'), '#!/bin/sh\n')
   writeFileSync(join(appDir, 'Contents', 'Resources', 'app.asar'), '')
+  mkdirSync(join(appDir, 'Contents', 'Resources', 'tools'), { recursive: true })
+  writeFileSync(
+    join(appDir, 'Contents', 'Resources', 'tools', 'hermesoffice-update.mjs'),
+    readFileSync(HELPER),
+  )
   writeFileSync(
     join(appDir, 'Contents', 'Resources', 'build-info.json'),
     JSON.stringify({ commit: 'test-commit' }),
@@ -440,3 +445,60 @@ test('install does not wait out the poll window on its own process (pgrep self-m
     rmSync(temp, { recursive: true, force: true })
   }
 })
+
+test('capabilities probes the actual helper without network or staging side effects', () => {
+  const result = spawnSync(process.execPath, [HELPER, 'capabilities'], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  const capabilities = JSON.parse(result.stdout)
+  assert.equal(capabilities.protocol, 1)
+  assert.ok(capabilities.commands.includes('stage-binary'))
+  assert.ok(capabilities.commands.includes('install'))
+})
+
+for (const condition of ['missing-helper', 'app-still-running']) {
+  test(`install preserves the installed app when ${condition}`, () => {
+    const temp = mkdtempSync(join(tmpdir(), 'hermesoffice-update-test-'))
+    try {
+      const bin = join(temp, 'bin')
+      const stage = join(temp, 'stage')
+      const stagedApp = join(stage, 'HermesOffice.app')
+      const appPath = join(temp, 'Applications', 'HermesOffice.app')
+      const marker = join(appPath, 'user-installation-marker')
+      const killed = join(temp, 'kill-called')
+      makeMinimalBundle(stagedApp)
+      makeMinimalBundle(appPath)
+      writeFileSync(marker, 'original')
+      mkdirSync(bin)
+      if (condition === 'missing-helper') {
+        rmSync(join(stagedApp, 'Contents', 'Resources', 'tools', 'hermesoffice-update.mjs'))
+      }
+      executable(join(bin, 'pgrep'), condition === 'app-still-running' ? 'echo 999999' : 'exit 1')
+      executable(join(bin, 'sleep'), 'exit 0')
+      executable(join(bin, 'kill'), `touch "${killed}"`)
+      // Accelerate only this test-owned process; production retains its 30s grace period.
+      const clock = join(temp, 'clock.mjs')
+      writeFileSync(clock, 'let now = 0; Date.now = () => (now += 10000)')
+      const result = spawnSync(process.execPath, ['--import', clock, HELPER, 'install'], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${bin}:/usr/bin:/bin`,
+          HERMESOFFICE_STAGE_DIR: stage,
+          HERMESOFFICE_APP_PATH: appPath,
+        },
+      })
+      assert.equal(result.status, 1, result.stdout)
+      assert.match(
+        result.stderr,
+        condition === 'missing-helper'
+          ? /missing .*hermesoffice-update\.mjs/
+          : /save your documents and quit/,
+      )
+      assert.equal(readFileSync(marker, 'utf8'), 'original')
+      assert.equal(existsSync(killed), false)
+      assert.equal(existsSync(`${appPath}.update-new`), false)
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
+  })
+}

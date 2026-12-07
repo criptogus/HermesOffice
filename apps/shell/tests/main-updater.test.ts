@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const appState = { isPackaged: true }
 const appOn = vi.fn()
+const appOnce = vi.fn()
+const appQuit = vi.fn()
 
 vi.mock('electron', () => ({
   app: {
@@ -9,6 +11,8 @@ vi.mock('electron', () => ({
       return appState.isPackaged
     },
     on: (...args: unknown[]) => appOn(...args),
+    once: (...args: unknown[]) => appOnce(...args),
+    quit: () => appQuit(),
     dock: undefined,
   },
   Notification: {
@@ -67,6 +71,7 @@ const TAG_SHA = 'c'.repeat(40)
 function fakeChild() {
   const listeners: Record<string, Array<(...args: unknown[]) => void>> = {}
   return {
+    unref: vi.fn(),
     stdout: {
       on: (ev: string, cb: (d: Buffer) => void) => {
         listeners[`stdout:${ev}`] = [...(listeners[`stdout:${ev}`] ?? []), cb]
@@ -116,6 +121,8 @@ beforeEach(() => {
   // so an arbitrary value is fine — but it must be a string
   process.resourcesPath = '/fake/resources'
   appOn.mockClear()
+  appOnce.mockClear()
+  appQuit.mockClear()
   existsSync.mockReset()
   existsSync.mockReturnValue(false)
   readFileSync.mockReset()
@@ -292,6 +299,7 @@ describe('binary release updates (no source opt-in)', () => {
 
     const stageCall = spawnArgs.find((c) => c.includes('stage-binary'))
     expect(stageCall).toBeDefined()
+    expect(stageCall?.[1]).toBe('/fake/resources/tools/hermesoffice-update.mjs')
     expect(stageCall).toContain('ho-v0.5.0')
     expect(stageCall).toContain('0.5.0')
     expect(spawnArgs.find((c) => c[0] === 'git' && c[1] === 'clone')).toBeUndefined()
@@ -375,6 +383,21 @@ describe('nightly main builds (ho-nightly)', () => {
     expect(showUpdateWindow).not.toHaveBeenCalled()
   })
 
+  it.each([NIGHTLY_SHA, MAIN_SHA, 'invalid'])(
+    'compares a patched build with its update baseline %s',
+    async (baseline) => {
+      bootInstalled()
+      readFileSync.mockReturnValue(
+        JSON.stringify({ commit: BUILT_SHA, version: '0.4.0', updateBaseCommit: baseline }),
+      )
+      mockAllRoutes({ tags: `${TAG_SHA}\trefs/tags/ho-v0.4.0\n`, nightly: '1' })
+      const { initMainUpdater } = await loadMainUpdater()
+      initMainUpdater(() => null)
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(showUpdateWindow).toHaveBeenCalledTimes(baseline === NIGHTLY_SHA ? 0 : 1)
+    },
+  )
+
   it('downloads the nightly via stage-binary ho-nightly nightly', async () => {
     bootInstalled()
     const spawnArgs = mockAllRoutes({
@@ -392,8 +415,31 @@ describe('nightly main builds (ho-nightly)', () => {
     await vi.advanceTimersByTimeAsync(100)
 
     const stageCall = spawnArgs.find((c) => c.includes('stage-binary'))
+    expect(stageCall?.[1]).toBe('/fake/resources/tools/hermesoffice-update.mjs')
     expect(stageCall).toEqual(expect.arrayContaining(['stage-binary', 'ho-nightly', 'nightly']))
     expect(pushUpdateState).toHaveBeenCalledWith({ phase: 'downloaded', percent: 100 })
+  })
+
+  it('waits for confirmed quit before launching one bundled installer', async () => {
+    bootInstalled()
+    const spawnArgs = mockAllRoutes({ tags: `${TAG_SHA}\trefs/tags/ho-v0.4.0\n`, nightly: '1' })
+    const { initMainUpdater } = await loadMainUpdater()
+    initMainUpdater(() => null)
+    await vi.advanceTimersByTimeAsync(15_000)
+    const actions = showUpdateWindow.mock.calls[0][2] as { onInstall: () => void }
+    actions.onInstall()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(appQuit).toHaveBeenCalledTimes(1)
+    expect(spawnArgs.some((args) => args.includes('install'))).toBe(false)
+    // A cancelled save can lead to another click; it must not queue two swaps.
+    actions.onInstall()
+    const quitHandlers = appOnce.mock.calls.filter(([event]) => event === 'will-quit')
+    expect(quitHandlers).toHaveLength(1)
+    quitHandlers[0][1]()
+    const installCalls = spawnArgs.filter((args) => args.includes('install'))
+    expect(installCalls).toHaveLength(1)
+    expect(installCalls[0][1]).toBe('/fake/resources/tools/hermesoffice-update.mjs')
+    await vi.advanceTimersByTimeAsync(0)
   })
 })
 

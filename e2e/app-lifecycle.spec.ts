@@ -5,6 +5,7 @@ import { launchShell, waitForPageWithUrl } from './helpers'
 // A completed quit must release the process, not only close the last window.
 test('quitting a clean Docs tab exits the app process', async () => {
   const launched = await launchShell({
+    executablePath: process.env.HERMESOFFICE_TEST_EXECUTABLE,
     onboardingSeen: true,
     openFile: join(__dirname, 'assets/justify-pagegap-fr.docx'),
     videoDir: 'app-lifecycle',
@@ -34,6 +35,7 @@ for (const finish of ['quit', 'close-window'] as const) {
       'macOS window-close behavior',
     )
     const launched = await launchShell({
+      executablePath: process.env.HERMESOFFICE_TEST_EXECUTABLE,
       onboardingSeen: true,
       videoDir: 'cancel-quit',
       env: { APPIMAGE: 'hermesoffice-lifecycle-test' },
@@ -91,6 +93,7 @@ for (const finish of ['quit', 'close-window'] as const) {
 test('closing a clean window on macOS keeps the app available without turning it into Quit', async () => {
   test.skip(process.platform !== 'darwin', 'macOS keeps an app alive without windows')
   const launched = await launchShell({
+    executablePath: process.env.HERMESOFFICE_TEST_EXECUTABLE,
     onboardingSeen: true,
     openFile: join(__dirname, 'assets/justify-pagegap-fr.docx'),
     videoDir: 'window-close',
