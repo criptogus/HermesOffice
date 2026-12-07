@@ -117,6 +117,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test update helper and document-safe install
+        run: node --test tools/hermesoffice-update.test.mjs
+
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).
       - name: Sheets compatibility gate

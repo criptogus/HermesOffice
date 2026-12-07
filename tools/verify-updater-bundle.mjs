@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { extractFile, listPackage } from '@electron/asar'
 
 const [appPath, expectedVersion, expectedCommit] = process.argv.slice(2)
@@ -12,6 +13,18 @@ try {
   const resources = join(resolve(appPath), 'Contents', 'Resources')
   const info = JSON.parse(readFileSync(join(resources, 'build-info.json'), 'utf8'))
   const archive = join(resources, 'app.asar')
+  const helper = join(resources, 'tools', 'hermesoffice-update.mjs')
+  const probe = spawnSync(process.execPath, [helper, 'capabilities'], {
+    encoding: 'utf8',
+    timeout: 10_000,
+  })
+  let helperCompatible = false
+  if (probe.status === 0) {
+    const capabilities = JSON.parse(probe.stdout)
+    helperCompatible =
+      capabilities.protocol === 1 &&
+      ['stage-binary', 'install'].every((command) => capabilities.commands?.includes(command))
+  }
   const main = listPackage(archive)
     .filter((path) => /^\/out\/main\/.+\.js$/.test(path))
     .map((path) => extractFile(archive, path.slice(1)).toString())
@@ -22,6 +35,7 @@ try {
     startup: /initAppUpdater\(\(\) => shellWindow, currentUpdateChannel\(\)\)/.test(main),
     sourceTransport: main.includes('HERMESOFFICE_ENABLE_SOURCE_UPDATE'),
     serverTransport: main.includes('app-update.yml'),
+    bundledHelper: helperCompatible,
     modules: ['docs', 'sheets', 'slides', 'pdf', 'markdown'].every((name) =>
       existsSync(join(resources, 'modules', name, 'renderer', 'index.html')),
     ),
