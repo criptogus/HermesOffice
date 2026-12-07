@@ -117,9 +117,6 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Test update helper and document-safe install
-        run: node --test tools/hermesoffice-update.test.mjs
-
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).
       - name: Sheets compatibility gate
@@ -207,3 +204,17 @@ jobs:
             e2e/artifacts
             e2e/test-results
           retention-days: 7
+
+  updater-macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      # Exercises the real macOS ditto copy path; no npm dependencies needed.
+      - name: Test update helper and document-safe install
+        run: node --test tools/hermesoffice-update.test.mjs
