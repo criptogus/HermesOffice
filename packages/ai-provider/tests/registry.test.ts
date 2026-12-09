@@ -120,9 +120,15 @@ describe('provider registry', () => {
 
   it('publishes MiniMax model metadata and regional endpoints', () => {
     const minimax = AI_PROVIDERS.find((provider) => provider.id === 'minimax')!
-    expect(minimax.models).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3'])
+    expect(minimax.models).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'])
     expect(minimax.defaultModel).toBe('MiniMax-M3.1-Flash')
     expect(minimax.modelMetadata).toEqual({
+      'MiniMax-M4': {
+        contextWindow: 1_000_000,
+        pricingUsdPerMillionTokens: { input: 0.8, output: 3.1, cacheRead: 0.05 },
+        inputModalities: ['text', 'image', 'video'],
+        thinkingModes: ['adaptive'],
+      },
       'MiniMax-M3.1-Flash': {
         contextWindow: 1_000_000,
         pricingUsdPerMillionTokens: { input: 0.15, output: 0.6, cacheRead: 0.015 },
