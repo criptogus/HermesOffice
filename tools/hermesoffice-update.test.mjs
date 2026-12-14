@@ -455,7 +455,7 @@ test('capabilities probes the actual helper without network or staging side effe
   assert.ok(capabilities.commands.includes('install'))
 })
 
-for (const condition of ['missing-helper', 'app-still-running']) {
+for (const condition of ['missing-helper', 'app-still-running', 'pgrep-error']) {
   test(`install preserves the installed app when ${condition}`, () => {
     const temp = mkdtempSync(join(tmpdir(), 'hermesoffice-update-test-'))
     try {
@@ -472,7 +472,14 @@ for (const condition of ['missing-helper', 'app-still-running']) {
       if (condition === 'missing-helper') {
         rmSync(join(stagedApp, 'Contents', 'Resources', 'tools', 'hermesoffice-update.mjs'))
       }
-      executable(join(bin, 'pgrep'), condition === 'app-still-running' ? 'echo 999999' : 'exit 1')
+      executable(
+        join(bin, 'pgrep'),
+        condition === 'app-still-running'
+          ? 'echo 999999'
+          : condition === 'pgrep-error'
+            ? 'exit 2'
+            : 'exit 1',
+      )
       executable(join(bin, 'sleep'), 'exit 0')
       executable(join(bin, 'kill'), `touch "${killed}"`)
       // Accelerate only this test-owned process; production retains its 30s grace period.
@@ -492,7 +499,9 @@ for (const condition of ['missing-helper', 'app-still-running']) {
         result.stderr,
         condition === 'missing-helper'
           ? /missing .*hermesoffice-update\.mjs/
-          : /save your documents and quit/,
+          : condition === 'pgrep-error'
+            ? /Cannot verify/
+            : /save your documents and quit/,
       )
       assert.equal(readFileSync(marker, 'utf8'), 'original')
       assert.equal(existsSync(killed), false)

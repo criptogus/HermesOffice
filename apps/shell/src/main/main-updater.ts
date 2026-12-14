@@ -60,7 +60,8 @@ let lastNotifiedCommit: string | null = null
 let pendingRelease: { name: string; label: string; commit: string } | null = null
 /** git ref the pending update builds from ('main' or the ho-v tag name) */
 let pendingTargetRef = 'main'
-let installQueued = false
+let quitHandlerRegistered = false
+let queuedCommit: string | null = null
 
 /** outcome of a check, for manual-check user feedback */
 export type MainUpdateCheckOutcome = 'shown' | 'latest' | 'offline'
@@ -334,7 +335,7 @@ async function checkForUpdate(
       }
     }
   }
-  if (!offer && !tag && sourceOptIn && main !== built) {
+  if (!offer && !tag && sourceOptIn && main !== built && main !== updateBaseCommit()) {
     offer = {
       newVersion: `build ${main.slice(0, 7)}`,
       targetRef: 'main',
@@ -349,6 +350,7 @@ async function checkForUpdate(
   const { newVersion, targetRef, updateKey } = offer
   if (updateKey === dismissedCommit) return 'latest'
   log('update available:', builtVer, '→', newVersion, `(target ${targetRef})`)
+  if (queuedCommit !== updateKey) queuedCommit = null
   pendingRelease = offer.release
   pendingTargetRef = targetRef
 
@@ -369,6 +371,7 @@ async function checkForUpdate(
 
   const actions = {
     onDownload: () => {
+      queuedCommit = null
       app.dock?.setBadge('')
       void (async () => {
         pushUpdateState({ phase: 'downloading', percent: 0 })
@@ -410,9 +413,11 @@ async function checkForUpdate(
       // Save confirmations may take arbitrarily long. Start the helper only
       // after they succeed, otherwise its quit deadline could expire first.
       // Cancelling Quit keeps the staged update pending for the next safe quit.
-      if (!installQueued) {
-        installQueued = true
+      queuedCommit = updateKey
+      if (!quitHandlerRegistered) {
+        quitHandlerRegistered = true
         app.once('will-quit', () => {
+          if (!queuedCommit) return
           const child = spawn(process.execPath, [helperScript(), 'install'], {
             env: {
               ...process.env,
@@ -430,6 +435,7 @@ async function checkForUpdate(
       setImmediate(() => app.quit())
     },
     onLater: () => {
+      queuedCommit = null
       app.dock?.setBadge('')
       // updateKey is the tag commit on the release train, not main's head —
       // dismissing by `main` would never match and the prompt would return

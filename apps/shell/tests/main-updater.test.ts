@@ -420,6 +420,36 @@ describe('nightly main builds (ho-nightly)', () => {
     expect(pushUpdateState).toHaveBeenCalledWith({ phase: 'downloaded', percent: 100 })
   })
 
+  it('disarms a pending install when the user defers after cancelling quit', async () => {
+    bootInstalled()
+    const calls = mockAllRoutes({ nightly: '1' })
+    const { initMainUpdater } = await loadMainUpdater()
+    initMainUpdater(() => null)
+    await vi.advanceTimersByTimeAsync(15_000)
+    const actions = showUpdateWindow.mock.calls[0][2] as {
+      onInstall: () => void
+      onLater: () => void
+    }
+    actions.onInstall()
+    await vi.advanceTimersByTimeAsync(0)
+    actions.onLater()
+    appOnce.mock.calls.find(([event]) => event === 'will-quit')![1]()
+    expect(calls.some((args) => args.includes('install'))).toBe(false)
+  })
+
+  it('does not offer an already included source baseline when no tag is available', async () => {
+    bootInstalled()
+    process.env.HERMESOFFICE_ENABLE_SOURCE_UPDATE = '1'
+    readFileSync.mockReturnValue(
+      JSON.stringify({ commit: BUILT_SHA, version: '0.4.0', updateBaseCommit: MAIN_SHA }),
+    )
+    mockAllRoutes()
+    const { initMainUpdater } = await loadMainUpdater()
+    initMainUpdater(() => null)
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+  })
+
   it('waits for confirmed quit before launching one bundled installer', async () => {
     bootInstalled()
     const spawnArgs = mockAllRoutes({ tags: `${TAG_SHA}\trefs/tags/ho-v0.4.0\n`, nightly: '1' })

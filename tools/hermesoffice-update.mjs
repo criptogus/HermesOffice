@@ -333,7 +333,8 @@ function verifyBundle(appPath) {
  * the termination pass below kills the helper mid-install. */
 function appPids() {
   const p = spawnSync('pgrep', ['-x', 'HermesOffice'], { encoding: 'utf8' })
-  if (p.status !== 0) return []
+  if (p.status === 1) return []
+  if (p.status !== 0) throw new Error('Cannot verify whether HermesOffice is running')
   return p.stdout
     .trim()
     .split(/\s+/)
@@ -387,6 +388,7 @@ function cmdInstall() {
   // rename below then has somewhere to go. Best-effort, because a residue we
   // cannot delete (permissions) must not abort an install.
   removeQuietly(backup)
+  if (appRunning()) throw new Error('HermesOffice reopened; refusing to replace the running app')
   let parked = backup
   try {
     renameSync(APP_PATH, parked)
