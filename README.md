@@ -2,7 +2,7 @@
 
 <img src="docs/assets/readme/hermes-office.svg" width="100%" alt="HermesOffice — Your files. Your AI. One office suite.">
 
-**[Download for Mac](#download) · [Watch the demo](https://www.youtube.com/watch?v=B2pLdMX95v4) · [Run the test](#try-the-docx-engine) · [Build locally](#development) · [Contribute](CONTRIBUTING.md)**
+**[Download for Mac](#download) · [Watch the demo](https://www.youtube.com/watch?v=B2pLdMX95v4) · [Run the test](#try-the-docx-engine) · [Build locally](#development) · [Contribute](CONTRIBUTING.md) · [Tiếng Việt](docs/i18n/README.vi.md)**
 
 [![CI](https://github.com/criptogus/HermesOffice/actions/workflows/ci.yml/badge.svg)](https://github.com/criptogus/HermesOffice/actions/workflows/ci.yml)
 [![Nightly build](https://github.com/criptogus/HermesOffice/actions/workflows/main-build.yml/badge.svg)](https://github.com/criptogus/HermesOffice/actions/workflows/main-build.yml)
