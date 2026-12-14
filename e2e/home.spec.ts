@@ -7,8 +7,8 @@ test.describe('home screen', () => {
     const { page } = launched
     try {
       await expect(page.locator('.home-hero')).toBeVisible()
-      // six AI quick-create cards plus the "Open file" browse card
-      await expect(page.locator('.quick-card')).toHaveCount(7)
+      // six AI quick-create cards, the template picker and the file browser
+      await expect(page.locator('.quick-card')).toHaveCount(8)
       await expect(page.locator('.quick-card').first()).toContainText('AI Docs')
       await expect(page.locator('.quick-card').nth(1)).toContainText('AI Sheets')
       await expect(page.locator('.quick-card').nth(2)).toContainText('AI Slides')
@@ -17,6 +17,12 @@ test.describe('home screen', () => {
       await expect(page.locator('.quick-card').nth(5)).toContainText('AI PDF')
       await expect(page.locator('.tab-bar .tab-item.tab-home')).toBeVisible()
       await page.screenshot({ path: screenshotPath('home-overview') })
+      const templates = page.locator('.quick-card').filter({ hasText: 'New from template' })
+      await templates.click()
+      const picker = page.getByRole('dialog', { name: 'Choose a template' })
+      await expect(picker.getByRole('button', { name: /Meeting notes/ })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(picker).toBeHidden()
     } finally {
       await closeAndSaveVideo(launched, 'home-basics')
     }
