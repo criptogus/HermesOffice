@@ -173,10 +173,16 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
     id: 'minimax',
     label: 'MiniMax',
     // Keep saved model ids intact; only the ordinary choices follow the current lineup.
-    models: ['MiniMax-M3.1-Flash', 'MiniMax-M3'],
+    models: ['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'],
     defaultModel: 'MiniMax-M3.1-Flash',
     keyPlaceholder: 'eyJ...',
     modelMetadata: {
+      'MiniMax-M4': {
+        contextWindow: 1_000_000,
+        pricingUsdPerMillionTokens: { input: 0.8, output: 3.1, cacheRead: 0.05 },
+        inputModalities: ['text', 'image', 'video'],
+        thinkingModes: ['adaptive'],
+      },
       'MiniMax-M3.1-Flash': {
         contextWindow: 1_000_000,
         pricingUsdPerMillionTokens: { input: 0.15, output: 0.6, cacheRead: 0.015 },

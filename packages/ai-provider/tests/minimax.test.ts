@@ -46,7 +46,7 @@ describe('MiniMax request boundary', () => {
   })
 
   describe.each(endpoints)('%s', (baseUrl) => {
-    it.each(['MiniMax-M3.1-Flash', 'MiniMax-M3', 'MiniMax-M2.7', 'my-saved-model'])(
+    it.each(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3', 'MiniMax-M2.7', 'my-saved-model'])(
       'preserves saved %s and the regional endpoint through settings resolution',
       async (model) => {
         const settings = savedSettings(model, baseUrl)
@@ -68,7 +68,7 @@ describe('MiniMax request boundary', () => {
       },
     )
 
-    it.each(['MiniMax-M3.1-Flash', 'MiniMax-M3'])(
+    it.each(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'])(
       'round-trips %s reasoning and tool history without losing image input',
       async (model) => {
         const fetchMock = vi
