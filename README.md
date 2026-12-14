@@ -1,9 +1,8 @@
-# HermesOffice
+<div align="center">
 
-**The open-source AI office suite.** Word processor, spreadsheet, presentation
-editor, PDF editor and Markdown editor in a single app — real `.docx`, `.xlsx`
-and `.pptx` files, edited byte-preservingly, with AI editing built into every
-app instead of bolted on as a chat box.
+<img src="docs/assets/readme/hermes-office.svg" width="100%" alt="HermesOffice — Your files. Your AI. One office suite.">
+
+**[Download for Mac](#download) · [Watch the demo](https://www.youtube.com/watch?v=B2pLdMX95v4) · [Run the test](#try-the-docx-engine) · [Build locally](#development) · [Contribute](CONTRIBUTING.md)**
 
 [![CI](https://github.com/criptogus/HermesOffice/actions/workflows/ci.yml/badge.svg)](https://github.com/criptogus/HermesOffice/actions/workflows/ci.yml)
 [![Nightly build](https://github.com/criptogus/HermesOffice/actions/workflows/main-build.yml/badge.svg)](https://github.com/criptogus/HermesOffice/actions/workflows/main-build.yml)
@@ -11,36 +10,26 @@ app instead of bolted on as a chat box.
 [![License: Apache-2.0](https://img.shields.io/github/license/criptogus/HermesOffice)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/criptogus/HermesOffice/total)](https://github.com/criptogus/HermesOffice/releases)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.webp">
-  <img src="docs/assets/readme/hero.webp" alt="HermesOffice — the open-source AI office suite" width="100%">
-</picture>
+</div>
 
-**[⬇ Download for macOS](#download)** ·
-[Watch the demo](https://www.youtube.com/watch?v=B2pLdMX95v4) ·
-[Contributing](CONTRIBUTING.md) ·
-[Security](SECURITY.md) ·
-[Privacy](PRIVACY.md)
+**HermesOffice is an open-source AI office suite.** Edit Word documents, spreadsheets, slides, PDFs and Markdown locally. Ask AI to rewrite a paragraph, review the diff in Docs and save back to the original format.
 
-HermesOffice is a free, open-source alternative to Microsoft Office for macOS,
-Windows, and Linux. Every app embeds the same AI panel — block-level edits with
-snapshots and diffs, document-aware agents, web/image search, and image
-generation — and you can run it on your own API key (Claude, OpenAI, Gemini,
-DeepSeek, Kimi, GLM, Qwen and more) or a keyless Genspark sign-in.
+Use your own API key, sign in with Genspark or point the [AI provider](packages/ai-provider) at a local OpenAI-compatible server. [How data is handled](#faq) · [License and exceptions](#license)
 
 ## Download
 
 ### Stable
 
-| Platform                  | Requirements                     | Download                                                                                                                                                                                                          |
-| ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS** — Apple Silicon | macOS 11+                        | **[`.dmg`](https://github.com/criptogus/HermesOffice/releases/latest/download/HermesOffice-arm64.dmg)** · [`.zip`](https://github.com/criptogus/HermesOffice/releases/latest/download/HermesOffice-arm64-mac.zip) |
-| **Windows** (x64)         | Windows 10+                      | [build from source](#development)                                                                                                                                                                                 |
-| **Linux** (x86_64)        | glibc 2.34+, FUSE 2 for AppImage | [build from source](#development)                                                                                                                                                                                 |
+**[Download the DMG for Apple Silicon](https://github.com/criptogus/HermesOffice/releases/latest/download/HermesOffice-arm64.dmg)** · [ZIP](https://github.com/criptogus/HermesOffice/releases/latest/download/HermesOffice-arm64-mac.zip) · [Checksums](https://github.com/criptogus/HermesOffice/releases/latest/download/SHA256SUMS.txt) · [All releases](https://github.com/criptogus/HermesOffice/releases)
 
-The `releases/latest/download/…` links above never change — they always point
-at the newest stable build. Older versions live on the
-[Releases](https://github.com/criptogus/HermesOffice/releases) page.
+Requires macOS 11 or later. These builds are **ad-hoc signed and not notarized**. On first launch, macOS may require confirmation under **System Settings → Privacy & Security**.
+
+**Windows and Linux** · [Build from source](#development) for Windows 10+ (x64) or Linux (x86_64, glibc 2.34+). The AppImage requires FUSE 2.
+
+The links above track the latest stable release. For development builds, use the nightly channel below.
+
+<details>
+<summary><strong>Nightly builds and automatic updates</strong></summary>
 
 ### Nightly — built on every push to `main`
 
@@ -53,27 +42,10 @@ regains focus, then offers **Update Now** — which downloads the build,
 verifies it and swaps it into place without a reinstall. Stable `ho-v*`
 releases always take priority over the nightly.
 
-macOS builds are **ad-hoc signed, not notarized** (no Apple Developer ID yet),
-so the first launch of a manually downloaded build needs one confirmation:
-right-click the app → **Open**, or allow it under **System Settings → Privacy
-& Security**. Updates applied from inside the app skip this step.
+</details>
 
-## Features
-
-- **Real PDF editing** — retype text and edit images in the page itself, original fonts preserved.
-- **Local PDF → Word / PowerPoint / Excel conversion** — turn a PDF into an editable `.docx`, `.pptx`, or `.xlsx` entirely on your machine: no cloud, no upload.
-- **Scanned PDFs too** — on macOS and Windows scanned pages are read with the system OCR, so they convert to editable text.
-- **Microsoft Word–compatible, byte-preserving `.docx` editing** — only what you touched changes; Word never notices.
-- **Word-faithful pagination** — page breaks land where Word puts them.
-- **Excel-compatible spreadsheets** — in-house engine with a Rust `.xlsx` sidecar, own charts, pivot tables, slicers.
-- **PowerPoint-compatible presentations** — in-house `.pptx` engine with masters, layouts, smart guides, non-destructive crop.
-- **Markdown to Word, fully local** — the same OOXML engine, no Pandoc, no cloud.
-- **AI that edits documents** — block-level edits with snapshots and diffs, document-aware agents.
-- **Bring your own key (BYOK)** — run the AI on your own API key: Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter, or any OpenAI-compatible endpoint — or sign in with Genspark and skip keys entirely.
-- **Agent tools built in** — web/image search, image generation, media analysis.
-- **Light / dark / system themes.**
-- **macOS, Windows, Linux.**
-- **Free & open-source (Apache-2.0).**
+<details>
+<summary><strong>Install a locally built Linux package</strong></summary>
 
 ### Installing on Linux
 
@@ -100,6 +72,41 @@ chmod +x HermesOffice-<version>.AppImage
 ./HermesOffice-<version>.AppImage
 ```
 
+</details>
+
+## Try the DOCX engine
+
+**Change one paragraph. How much of the file should change?**
+
+A DOCX is a ZIP archive. For a simple text edit, HermesOffice can replace a single paragraph inside `word/document.xml` and keep the surrounding XML intact. Here’s an illustrative edit.
+
+```diff
+  <w:p><w:r><w:t>Release notes</w:t></w:r></w:p>
+- <w:p><w:r><w:t>We plan to ship on Friday.</w:t></w:r></w:p>
++ <w:p><w:r><w:t>We ship Friday.</w:t></w:r></w:p>
+  <w:p><w:r><w:t>Migration guide</w:t></w:r></w:p>
+```
+
+Run the [round-trip tests](packages/docx-engine/tests/roundtrip.test.ts) with Node.js 22.12+ and npm 10+. No model key or desktop session required.
+
+```bash
+git clone https://github.com/criptogus/HermesOffice.git
+cd HermesOffice
+npm ci
+npm test -w @hermesoffice/docx-engine -- tests/roundtrip.test.ts
+```
+
+<details>
+<summary><strong>What does the test actually prove?</strong></summary>
+
+The test creates a document in memory. Saving without edits returns the original bytes. After replacing one paragraph, the test compares the contents of every other ZIP entry byte for byte and checks that each untouched block’s XML is still present.
+
+The fixture covers a specific edit. Adding a hyperlink, for example, can also change the relationships file. [Read the save implementation](packages/docx-engine/src/patch.ts).
+
+</details>
+
+To open the Docs editor from the same checkout, run `npm run dev:docs`.
+
 ## Screenshots
 
 | Docs — AI editing                           | Sheets — AI assistant                           | Slides — AI generation                          |
@@ -110,7 +117,17 @@ chmod +x HermesOffice-<version>.AppImage
 | --------------------------------------------- | ------------------------------------------- | --------------------------------------------------- |
 | ![PDF edit](docs/assets/readme/pdf-edit.webp) | ![HTML AI](docs/assets/readme/html-ai.webp) | ![Markdown AI](docs/assets/readme/markdown-ai.webp) |
 
+## Features
+
+- **Review AI edits.** Inspect snapshots and diffs in Docs. Work with an agent that can read the current workbook, slide deck or PDF.
+- **Edit PDFs in place.** Change text and images in the page content stream, or convert a PDF to Word, Excel or PowerPoint locally. Scanned pages use system OCR on macOS and Windows.
+- **Work in native formats.** Edit DOCX, XLSX and PPTX files, or export Markdown to Word locally without Pandoc.
+- **Choose your model.** Use Claude, OpenAI, Gemini, DeepSeek, Qwen and other providers. Genspark also offers search, media analysis and image generation.
+
 ## Apps
+
+<details>
+<summary><strong>Explore the editors, desktop shell and AI integrations</strong></summary>
 
 | App             | Product                   | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -142,35 +159,23 @@ build on — web and image search, image generation and editing,
 image/audio/video analysis, and audio transcription — all reachable through
 `packages/ai-search` for anyone extending the agent layer.
 
+</details>
+
 ## Engine packages
 
-All pure TypeScript, no Electron dependency, unit-tested (except the UI kit):
+Pick a starting point in the source tree.
 
-- `packages/docx-engine` — docx parsing → block tree (with `docxIndex`
-  anchors and passthrough), OOXML fragment generation, byte-level paragraph
-  patching.
-- `packages/pptx-engine` / `packages/pptx-render` — pptx model and rendering.
-- `packages/pdf2docx` — local PDF → DOCX conversion: PDFium character-level
-  extraction, pure-geometry layout analysis, rebuild through `docx-engine`;
-  the same analysis drives the PDF app's PowerPoint and Excel exports.
-- `packages/file-parse` — text extraction for AI attachments (office formats,
-  text formats).
-- `packages/agent-core` — the AI agent loop and skill composition shared by
-  every app.
-- `packages/ai-provider` — provider abstraction and streaming for the model
-  backends.
-- `packages/ai-search` — Genspark auth + web/image search tools.
-- `packages/i18n`, `packages/ui`, `packages/project-store`,
-  `packages/electron-utils` — shared i18n core, React UI kit, recent-files
-  store, and Electron main-process helpers.
+- **AI agents** · [Agent loop and skills](packages/agent-core) · [Model streaming](packages/ai-provider) · [Search tools](packages/ai-search)
+- **Documents** · [DOCX parser and writer](packages/docx-engine) · [PDF conversion](packages/pdf2docx) · [Attachment extraction](packages/file-parse)
+- **Presentations** · [PPTX model](packages/pptx-engine) · [Slide rendering](packages/pptx-render)
+- **Desktop** · [Shell](apps/shell) · [UI kit](packages/ui) · [Translations](packages/i18n) · [Recent files](packages/project-store) · [Electron helpers](packages/electron-utils)
 
 ## Development
 
-TypeScript · Electron · React · Rust xlsx sidecar · ~17,000 unit tests ·
-Playwright E2E against the real built app.
+The desktop apps use TypeScript, Electron and React. [Clone the repository](#try-the-docx-engine) and work from its root with Node.js 22.12+ and npm 10+. Install Rust and Cargo for Sheets. Run each command separately.
 
 ```bash
-npm install
+npm ci
 npm run fixtures     # generate test .docx fixtures
 npm test             # engine + app unit tests (docs/sheets/slides need no display)
 npm run typecheck    # tsc --noEmit across every workspace
@@ -190,19 +195,9 @@ committed by default) live in [`scripts/drivers/`](scripts/drivers/README.md).
 
 ## Architecture notes (docx round trip)
 
-```
-open docx ─► archive original by hash (never touched)
-          ─► docx-engine parses word/document.xml top-level elements (w:p / w:tbl / …)
-          ─► Block tree, each block anchored by docxIndex + original XML slice
-          ─► Tiptap streaming editor (manual + AI editing, dirty tracking)
-save      ─► dirty blocks → OOXML fragments (referencing existing styles only)
-          ─► splice into original document.xml (untouched blocks keep original bytes)
-          ─► repack zip; all other entries copied byte-for-byte
-```
-
-The same philosophy holds in sheets and slides: the original file is the
-source of truth, edits are applied as narrow patches, and everything the
-editor didn't touch survives the round trip untouched.
+1. **Open** · Archive the original document by hash. The [parser](packages/docx-engine/src/parse.ts) maps top-level XML elements to blocks with an original XML slice and a `docxIndex`.
+2. **Edit** · The Tiptap editor tracks blocks changed by a person or an agent.
+3. **Save** · The [writer](packages/docx-engine/src/patch.ts) generates the changed fragments and splices them into the document. [ZIP splicing](packages/docx-engine/src/zip-splice.ts) lets the engine copy lazy media without recompressing it.
 
 ## FAQ
 
@@ -212,14 +207,10 @@ trial, no paid tier for the apps themselves.
 
 **Can HermesOffice open Microsoft Word, Excel, and PowerPoint files?**
 Yes. HermesOffice opens and saves native `.docx`, `.xlsx`, and `.pptx` files.
-Saving is byte-preserving: parts of the file you didn't touch are written
-back byte-for-byte, so documents keep working in Microsoft Office.
+The [DOCX round-trip test](#try-the-docx-engine) shows how a paragraph edit preserves untouched content.
 
 **Does HermesOffice work offline?**
-Document editing is fully local — files never leave your machine to be
-opened, edited, or saved. The AI features (agents, search, image tools) need
-a network connection, with either a Genspark sign-in or your own model API
-key (BYOK).
+Opening, editing and saving files works locally. Cloud AI features send requests to the configured service. You can also configure a local OpenAI-compatible endpoint.
 
 **Can HermesOffice edit PDF files?**
 Yes — real PDF text and image editing that rewrites the page content stream
@@ -239,7 +230,7 @@ MiniMax, Grok, Mistral, and OpenRouter, plus any OpenAI-compatible endpoint
 — including local model servers.
 
 **Does HermesOffice collect any data?**
-Official packaged builds send limited usage analytics by default, and you can
+Official packaged builds with analytics metadata send limited usage analytics by default, and you can
 disable reporting at any time under Settings → General. Analytics never sends
 document content, file names, file paths, account identity, or email addresses.
 See [HermesOffice Privacy](PRIVACY.md) for the complete event and data disclosures.
