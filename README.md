@@ -1,5 +1,7 @@
 # HermesOffice
 
+[Tiếng Việt](docs/i18n/README.vi.md)
+
 **The open-source AI office suite.** Word processor, spreadsheet, presentation
 editor, PDF editor and Markdown editor in a single app — real `.docx`, `.xlsx`
 and `.pptx` files, edited byte-preservingly, with AI editing built into every
