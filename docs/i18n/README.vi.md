@@ -4,7 +4,11 @@
 
 **Bộ ứng dụng văn phòng AI mã nguồn mở đầy đủ tính năng đầu tiên trên thế giới.**
 
-[![License: Apache-2.0](https://img.shields.io/github/license/criptogus/HermesOffice)](https://github.com/criptogus/HermesOffice/blob/main/LICENSE) [![Latest release](https://img.shields.io/github/v/release/criptogus/HermesOffice)](https://github.com/criptogus/HermesOffice/releases/latest) [![Downloads](https://img.shields.io/github/downloads/criptogus/HermesOffice/total)](https://github.com/criptogus/HermesOffice/releases)
+<p>
+  <a href="https://github.com/criptogus/HermesOffice/blob/main/LICENSE"><img src="https://img.shields.io/github/license/criptogus/HermesOffice" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/criptogus/HermesOffice/releases/latest"><img src="https://img.shields.io/github/v/release/criptogus/HermesOffice" alt="Latest release"></a>
+  <a href="https://github.com/criptogus/HermesOffice/releases"><img src="https://img.shields.io/github/downloads/criptogus/HermesOffice/total" alt="Downloads"></a>
+</p>
 
 [Tải về](https://github.com/criptogus/HermesOffice/releases/latest) · [Quyền riêng tư](https://github.com/criptogus/HermesOffice/blob/main/PRIVACY.md) · [Demo](https://www.youtube.com/watch?v=B2pLdMX95v4)
 
@@ -15,7 +19,7 @@ Word (`.docx`), Excel (`.xlsx`), PowerPoint (`.pptx`) — và cũng chỉnh sử
 một trình xử lý văn bản, bảng tính, trình soạn bài thuyết trình, trình chỉnh sửa PDF và trình
 soạn Markdown dưới dạng sáu ứng dụng Electron dùng chung một tầng engine.
 
-[![Gặp gỡ HermesOffice — bộ Office AI mã nguồn mở đầy đủ tính năng đầu tiên trên thế giới (video)](https://img.youtube.com/vi/B2pLdMX95v4/maxresdefault.jpg)](https://www.youtube.com/watch?v=B2pLdMX95v4)
+<p><a href="https://www.youtube.com/watch?v=B2pLdMX95v4"><img src="https://img.youtube.com/vi/B2pLdMX95v4/maxresdefault.jpg" alt="Gặp gỡ HermesOffice — bộ Office AI mã nguồn mở đầy đủ tính năng đầu tiên trên thế giới (video)"></a></p>
 
 [Xem video demo trên YouTube](https://www.youtube.com/watch?v=B2pLdMX95v4)
 
@@ -86,13 +90,15 @@ chmod +x HermesOffice-<version>.AppImage
 
 ## Ảnh chụp màn hình (Screenshots)
 
-| Docs — Chỉnh sửa AI                       | Sheets — Trợ lý AI                            | Slides — Tạo slide bằng AI                    |
-| ----------------------------------------- | --------------------------------------------- | --------------------------------------------- |
-| ![Docs AI](../assets/readme/docs-ai.webp) | ![Sheets AI](../assets/readme/sheets-ai.webp) | ![Slides AI](../assets/readme/slides-ai.webp) |
+<table>
+<tr><th>Docs — Chỉnh sửa AI</th><th>Sheets — Trợ lý AI</th><th>Slides — Tạo slide bằng AI</th></tr>
+<tr><td><img src="../assets/readme/docs-ai.webp" alt="Docs AI"></td><td><img src="../assets/readme/sheets-ai.webp" alt="Sheets AI"></td><td><img src="../assets/readme/slides-ai.webp" alt="Slides AI"></td></tr>
+</table>
 
-| PDF — Chỉnh sửa văn bản thực sự             | HTML — Tái định dạng AI                   | Markdown — Bảng điều khiển AI                     |
-| ------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
-| ![PDF edit](../assets/readme/pdf-edit.webp) | ![HTML AI](../assets/readme/html-ai.webp) | ![Markdown AI](../assets/readme/markdown-ai.webp) |
+<table>
+<tr><th>PDF — Chỉnh sửa văn bản thực sự</th><th>HTML — Tái định dạng AI</th><th>Markdown — Bảng điều khiển AI</th></tr>
+<tr><td><img src="../assets/readme/pdf-edit.webp" alt="PDF edit"></td><td><img src="../assets/readme/html-ai.webp" alt="HTML AI"></td><td><img src="../assets/readme/markdown-ai.webp" alt="Markdown AI"></td></tr>
+</table>
 
 ## Các ứng dụng
 
