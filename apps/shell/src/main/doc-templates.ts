@@ -1,4 +1,4 @@
-import { chmodSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { chmodSync, constants, copyFileSync, lstatSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { uniquePathIn } from '@hermesoffice/electron-utils'
 import type { DocTemplateInfo } from '../shared/home-api'
@@ -53,7 +53,19 @@ function readManifest(templatesDir: string): ManifestEntry[] {
     const file = cleanString(item?.file, 256)
     const name = cleanString(item?.name, 80)
     if (!id || !file || !name || seen.has(id) || !isSafeRelativeDocx(file)) continue
-    if (!existsSync(join(templatesDir, ...file.split('/')))) continue
+    try {
+      // Reject links in every component, including a redirected docs folder.
+      const parts = file.split('/')
+      let path = templatesDir
+      const valid = parts.every((part, index) => {
+        path = join(path, part)
+        const stat = lstatSync(path)
+        return index === parts.length - 1 ? stat.isFile() : stat.isDirectory()
+      })
+      if (!valid) continue
+    } catch {
+      continue
+    }
     const tags = Array.isArray(item?.tags)
       ? item.tags
           .map((tag) => cleanString(tag, 32))

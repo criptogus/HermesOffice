@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  symlinkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -71,6 +79,18 @@ describe('listDocTemplates', () => {
       'nope',
     ])
     expect(listDocTemplates(templates).map((t) => t.id)).toEqual(['ok'])
+  })
+
+  it('rejects directories and links outside the template folder', () => {
+    const templates = writeManifest([
+      { id: 'folder', file: 'docs/folder.docx', name: 'Folder' },
+      { id: 'link', file: 'linked/private.docx', name: 'Outside' },
+    ])
+    mkdirSync(join(templates, 'docs', 'folder.docx'))
+    writeFileSync(join(dir, 'private.docx'), 'outside')
+    symlinkSync(dir, join(templates, 'linked'), 'junction')
+    expect(listDocTemplates(templates)).toEqual([])
+    expect(() => createDocFromTemplate(templates, 'link', dir)).toThrow('Unknown')
   })
 
   it('returns an empty list for a missing or invalid manifest', () => {
