@@ -90,6 +90,7 @@ for (const rel of [
   // written by tools/write-build-info.mjs, which every dist:* script runs before
   // electron-builder — a bundle without it can never be installed by the updater
   'build/build-info.json',
+  '../../tools/hermesoffice-update.mjs',
   '../../node_modules/@genspark/cli',
   '../../node_modules/@genspark/cli/node_modules/commander',
   '../../node_modules/ws',
@@ -247,6 +248,7 @@ const config = {
   files: ['out/**'],
   icon: 'build/icon',
   extraResources: [
+    { from: '../../tools/hermesoffice-update.mjs', to: 'tools/hermesoffice-update.mjs' },
     { from: 'build/icon.png', to: 'icon.png' },
     // build-info.json — the commit/version the bundle was built from, written
     // by tools/write-build-info.mjs (run from the dist:* scripts, right before
